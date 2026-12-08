@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>快点搜图-图片搜索聚合网站</title>
+    <title>快点搜图 - 图片搜索聚合平台</title>
     <meta
       name="keywords"
-      content="快点搜图 搜图 美图 pixiv 图片搜索 P站 图片搜索神器 搜图软件 二次元图片 壁纸"
+      content="快点搜图,搜图,美图,pixiv,图片搜索,P站,以图搜图,壁纸"
     />
     <meta
       name="description"
-      content="快点搜图-聚合海内外知名图片搜索引擎，以图搜图引擎，一键搜索所有图片资源免费下载！更有海量丰富图库素材资源免费获取，主打二次元、插画、唯美、风景、美女壁纸，分类明细，主题齐全！满足你日常生活学习所有的用图需求！让我们一起发现美图的乐趣！"
+      content="聚合百度、谷歌、必应等主流图片搜索引擎，快速发现你需要的图片资源。"
     />
     <link
       href="https://testingcf.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
@@ -18,395 +18,543 @@
     />
     <script src="https://testingcf.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <style>
-      /* 背景样式 */
-      .background {
-        background-image: url("https://bing.img.run/uhd.php");
-        /* 示例 URL */
-        background-size: cover;
-        background-position: center;
-        background-repeat: no-repeat;
-        height: 100vh;
-        width: 100vw;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        /* 水平居中 */
-        overflow: hidden;
+      :root {
+        --ink: #172033;
+        --muted: #69758a;
+        --primary: #5b67e8;
+        --primary-dark: #4652c9;
+        --surface: rgba(255, 255, 255, 0.94);
+        --line: rgba(23, 32, 51, 0.1);
       }
 
-      /* Logo 样式 */
-      header img {
-        height: 96px;
-        margin-bottom: 48px;
-        /* 调整为适合页面的大小 */
+      * {
+        box-sizing: border-box;
       }
 
-      /* 搜索框容器样式 */
-      .search-input-container {
-        position: relative;
-        /* 使内部元素可以绝对定位 */
+      body {
+        min-height: 100vh;
+        margin: 0;
+        color: var(--ink);
+        font-family: Inter, "PingFang SC", "Microsoft YaHei", sans-serif;
+        background:
+          linear-gradient(135deg, rgba(16, 24, 48, 0.42), rgba(44, 54, 96, 0.12)),
+          url("https://api.paugram.com/bing") center / cover no-repeat;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        background:
+          radial-gradient(circle at 15% 15%, rgba(126, 153, 255, 0.24), transparent 28rem),
+          radial-gradient(circle at 85% 85%, rgba(255, 255, 255, 0.12), transparent 24rem);
+        pointer-events: none;
+      }
+
+      .page-shell {
+        min-height: 100vh;
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        padding: 28px 32px 20px;
+      }
+
+      .topbar {
+        width: min(1120px, 100%);
+        margin: 0 auto;
         display: flex;
         align-items: center;
-        max-width: 600px;
-        /* Google 搜索框通常更宽 */
+        justify-content: space-between;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: #fff;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        text-decoration: none;
+        text-shadow: 0 2px 12px rgba(0, 0, 0, 0.22);
+      }
+
+      .brand-mark {
+        width: 38px;
+        height: 38px;
+        display: grid;
+        place-items: center;
+        border: 1px solid rgba(255, 255, 255, 0.34);
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.16);
+        backdrop-filter: blur(12px);
+      }
+
+      .brand-mark svg {
+        width: 20px;
+        height: 20px;
+      }
+
+      main {
         width: 100%;
-        border-radius: 24px;
-        /* 圆角设计 */
-        overflow: hidden;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-        /* 轻微的阴影 */
+        display: grid;
+        place-items: center;
+        padding: 24px 0;
       }
 
-      /* 搜索框样式 */
-      .search-input {
-        width: 100vw;
-        flex: 1;
-        /* 允许搜索框自动扩展 */
-        border: none;
-        padding: 16px;
-        font-size: 16px;
-        outline: none;
-        background-color: #f8f8f8;
-        /* 更柔和的背景色 */
-        border-radius: 24px;
-        /* 圆角统一 */
-        padding-left: 100px;
-        /* 为选择框预留空间 */
-        padding-right: 100px;
-        /* 为按钮预留空间 */
-      }
-
-      /* 搜索引擎选择框样式 */
-      .search-select {
-        position: absolute;
-        left: 0;
-        top: 0;
-        height: 100%;
-        width: 80px;
-        /* 设置宽度 */
-        background-color: #f8f8f8;
-        /* 与搜索框背景色一致 */
-        border: none;
-        font-size: 16px;
-        border-radius: 24px 0 0 24px;
-        /* 圆角左侧 */
-        display: flex;
-        align-items: center;
-        padding: 0 12px;
-        box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
-        /* 内阴影 */
-      }
-
-      /* 搜索按钮样式 */
-      .search-button {
-        position: absolute;
-        right: 0;
-        top: 0;
-        height: 100%;
-        width: 100px;
-        /* 设置宽度 */
-        background-color: #1a73e8;
-        /* Google 蓝色 */
-        color: white;
-        font-size: 16px;
-        font-weight: 500;
-        border: none;
-        border-radius: 0 24px 24px 0;
-        /* 圆角右侧 */
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
-        /* 内阴影 */
-      }
-
-      /* Footer 样式 */
-      footer {
-        margin-top: 20rem;
-        /* 增加一些顶部间距 */
+      .search-card {
+        width: min(720px, 100%);
         text-align: center;
-        /* 水平居中 */
-        color: #f8f8f8;
+        animation: enter 0.55s ease-out both;
       }
-      footer a {
-        color: #f8f8f8;
-      }
-      @media screen and (max-width: 750px) {
-        #search-form {
-          width: 100vw;
+
+      @keyframes enter {
+        from {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
         }
       }
-      .ytst {
-        width: 536px;
-        height: fit-content;
-        background: aliceblue;
-        padding: 10px;
-        opacity: 0.5;
-        margin: 0 auto;
-        margin-top: 5px;
-        border-radius: 5px;
+
+      .logo {
+        width: auto;
+        height: 82px;
+        object-fit: contain;
+        margin-bottom: 28px;
+        filter: drop-shadow(0 8px 22px rgba(18, 27, 55, 0.24));
       }
-      .ytstbtn {
-        margin-top: 5px;
-        display: flex;
-        justify-content: center;
+
+      .search-panel {
+        padding: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.66);
+        border-radius: 22px;
+        background: var(--surface);
+        box-shadow:
+          0 22px 60px rgba(18, 27, 55, 0.22),
+          0 3px 12px rgba(18, 27, 55, 0.08);
+        backdrop-filter: blur(18px);
+      }
+
+      #search-form {
+        width: 100%;
+      }
+
+      .search-input-container {
+        display: grid;
+        grid-template-columns: 112px 1fr 112px;
+        align-items: center;
+        min-height: 58px;
+      }
+
+      .search-select {
+        height: 42px;
+        margin-left: 8px;
+        padding: 0 34px 0 14px;
+        border: 0;
+        border-right: 1px solid var(--line);
+        border-radius: 0;
+        color: var(--ink);
+        background: transparent;
+        font-size: 15px;
+        font-weight: 700;
+        outline: none;
+        cursor: pointer;
+      }
+
+      .search-input {
+        width: 100%;
+        height: 58px;
+        padding: 0 18px;
+        border: 0;
+        color: var(--ink);
+        background: transparent;
+        font-size: 16px;
+        outline: none;
+      }
+
+      .search-input::placeholder {
+        color: #9aa3b3;
+      }
+
+      .search-button {
+        height: 58px;
+        border: 0;
+        border-radius: 15px;
+        color: #fff;
+        background: linear-gradient(135deg, #6975ed, #4f5bd1);
+        font-size: 15px;
+        font-weight: 800;
+        cursor: pointer;
+        box-shadow: 0 8px 18px rgba(91, 103, 232, 0.28);
+        transition: 0.2s ease;
+      }
+
+      .search-button:hover {
+        background: linear-gradient(135deg, #7580f0, #4652c9);
+        transform: translateY(-1px);
+        box-shadow: 0 10px 22px rgba(91, 103, 232, 0.34);
+      }
+
+      .search-button:active {
+        transform: translateY(0);
+      }
+
+      .image-search-button {
+        margin-top: 16px;
+        padding: 10px 16px;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        border-radius: 999px;
+        color: #fff;
+        background: rgba(24, 33, 61, 0.38);
+        font-size: 14px;
+        font-weight: 700;
+        backdrop-filter: blur(12px);
+        box-shadow: 0 8px 20px rgba(18, 27, 55, 0.12);
+        transition: 0.2s ease;
+      }
+
+      .image-search-button svg {
+        width: 17px;
+        height: 17px;
+        margin-right: 6px;
+        vertical-align: -4px;
+      }
+
+      .image-search-button:hover {
+        border-color: rgba(255, 255, 255, 0.82);
+        background: rgba(24, 33, 61, 0.56);
+        transform: translateY(-1px);
+      }
+
+      footer {
+        color: rgba(255, 255, 255, 0.82);
+        text-align: center;
+        font-size: 12px;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+      }
+
+      footer a {
+        color: #fff;
+        text-decoration: none;
+      }
+
+      .modal-backdrop {
+        background: rgba(12, 18, 36, 0.58);
+      }
+
+      .modal-dialog {
+        max-width: 560px;
+      }
+
+      .modal-content {
+        overflow: hidden;
+        border: 0;
+        border-radius: 20px;
+        box-shadow: 0 24px 70px rgba(11, 18, 40, 0.28);
+      }
+
+      .modal-header {
+        padding: 20px 22px 12px;
+        border-bottom: 0;
+      }
+
+      .modal-title {
+        font-weight: 800;
+      }
+
+      .modal-body {
+        padding: 10px 22px 22px;
+      }
+
+      .url-field {
+        width: 100%;
+        height: 48px;
+        margin-bottom: 16px;
+        padding: 0 14px;
+        border: 1px solid #dde2ec;
+        border-radius: 12px;
+        color: var(--ink);
+        outline: none;
+      }
+
+      .url-field:focus {
+        border-color: #8c95ed;
+        box-shadow: 0 0 0 4px rgba(91, 103, 232, 0.1);
+      }
+
+      .engine-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+
+      .engine-option {
+        position: relative;
+        cursor: pointer;
+      }
+
+      .engine-option input {
+        position: absolute;
+        opacity: 0;
+      }
+
+      .engine-option span {
+        height: 42px;
+        display: grid;
+        place-items: center;
+        border: 1px solid #e3e7ef;
+        border-radius: 10px;
+        color: #596278;
+        background: #fafbfc;
+        font-size: 13px;
+        font-weight: 700;
+        transition: 0.16s ease;
+      }
+
+      .engine-option input:checked + span {
+        border-color: #9da4ef;
+        color: var(--primary-dark);
+        background: #f1f2ff;
+        box-shadow: inset 0 0 0 1px #cfd3fa;
+      }
+
+      .modal-search-button {
+        width: 100%;
+        height: 48px;
+        margin-top: 16px;
+        border: 0;
+        border-radius: 12px;
+        color: #fff;
+        background: var(--primary);
+        font-weight: 800;
+      }
+
+      .modal-search-button:disabled {
+        cursor: not-allowed;
+        opacity: 0.55;
+      }
+
+      @media (max-width: 640px) {
+        .page-shell {
+          padding: 18px 16px 14px;
+        }
+
+        .brand {
+          font-size: 12px;
+        }
+
+        .brand-mark {
+          width: 34px;
+          height: 34px;
+        }
+
+        .logo {
+          height: 64px;
+          margin-bottom: 22px;
+        }
+
+        .search-panel {
+          border-radius: 18px;
+        }
+
+        .search-input-container {
+          grid-template-columns: 92px 1fr 82px;
+        }
+
+        .search-select {
+          width: 84px;
+          margin-left: 4px;
+          padding-left: 9px;
+          font-size: 13px;
+        }
+
+        .search-input {
+          padding: 0 10px;
+          font-size: 15px;
+        }
+
+        .search-button {
+          font-size: 14px;
+          border-radius: 12px;
+        }
+
+        .engine-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
       }
     </style>
   </head>
 
-  <body class="background">
-    <header class="mb-12 center">
-      <!-- Logo -->
-      <img
-        src="logo.png"
-        alt="Logo"
-      />
-    </header>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="返回首页">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="6"></circle>
+              <path d="m16 16 4 4"></path>
+            </svg>
+          </span>
+          快点搜图
+        </a>
+      </header>
 
-    <main class="flex flex-col items-center w-full center">
-      <form id="search-form" class="w-full flex justify-center">
-        <!-- 搜索框容器 -->
-        <div class="search-input-container">
-          <!-- 搜索引擎选择框 -->
-          <select id="search-engine" class="search-select">
-            <option value="baidu">百度</option>
-            <option value="google">谷歌</option>
-            <option value="bing">必应</option>
-            <option value="yandex">Yandex</option>
-            <option value="360">360</option>
-            <option value="Unsplash">Unsplash</option>
-            <option value="Gif">Gif</option>
-          </select>
-          <!-- 搜索框 -->
-          <input
-            type="text"
-            id="query"
-            class="search-input"
-            placeholder="请输入搜索内容"
-          />
-          <!-- 搜索按钮 -->
-          <button type="submit" class="search-button">搜索</button>
-        </div>
-      </form>
-      <div class="ytstbtn">
-        <button
-          type="button"
-          class="btn btn-primary"
-          data-bs-toggle="modal"
-          data-bs-target="#searchModal"
-        >
-          以图搜图
-        </button>
-      </div>
+      <main>
+        <section class="search-card" aria-label="图片搜索">
+          <img class="logo" src="logo.png" alt="快点搜图" />
 
-      <!-- 模态框 -->
-      <div
-        class="modal fade"
-        id="searchModal"
-        tabindex="-1"
-        aria-labelledby="searchModalLabel"
-        aria-hidden="true"
-      >
-        <div class="modal-dialog">
-          <div class="modal-content">
-            <div class="modal-header">
-              <h5 class="modal-title" id="searchModalLabel">以图搜图</h5>
-              <button
-                type="button"
-                class="btn-close"
-                data-bs-dismiss="modal"
-                aria-label="Close"
-              ></button>
-            </div>
-            <div class="modal-body">
-              <form id="searchForm">
+          <div class="search-panel">
+            <form id="search-form">
+              <div class="search-input-container">
+                <select id="search-engine" class="search-select" aria-label="选择搜索引擎">
+                  <option value="baidu">百度</option>
+                  <option value="google">谷歌</option>
+                  <option value="bing">必应</option>
+                  <option value="yandex">Yandex</option>
+                  <option value="360">360</option>
+                  <option value="Unsplash">Unsplash</option>
+                  <option value="Gif">GIF</option>
+                </select>
                 <input
                   type="text"
-                  name="imageUrl"
-                  placeholder="输入图片 URL"
-                  style="width: 250px"
+                  id="query"
+                  class="search-input"
+                  placeholder="输入关键词，发现精彩图片"
+                  autocomplete="off"
+                  aria-label="搜索关键词"
                 />
-                <br />
-                <label>
-                  <input
-                    type="radio"
-                    name="searchEngine"
-                    value="Google Lens"
-                    checked
-                  />Google Lens
-                </label>
-                <label>
-                  <input
-                    type="radio"
-                    name="searchEngine"
-                    value="TinEye"
-                  />TinEye
-                </label>
-                <label>
-                  <input
-                    type="radio"
-                    name="searchEngine"
-                    value="Yandex"
-                  />Yandex
-                </label>
-                <label>
-                  <input type="radio" name="searchEngine" value="Bing" />Bing
-                </label>
-                <label>
-                  <input type="radio" name="searchEngine" value="Sogou" />Sogou
-                </label>
-                <label>
-                  <input
-                    type="radio"
-                    name="searchEngine"
-                    value="Baidu"
-                    checked="checked"
-                  />Baidu
-                </label>
-                <label>
-                  <input type="radio" name="searchEngine" value="Trace" />Trace
-                </label>
-                <label>
-                  <input
-                    type="radio"
-                    name="searchEngine"
-                    value="SauceNAO"
-                  />SauceNAO
-                </label>
-                <label>
-                  <input type="radio" name="searchEngine" value="IQDB" />IQDB
-                </label>
-                <label>
-                  <input
-                    type="radio"
-                    name="searchEngine"
-                    value="3DIQDB"
-                  />3DIQDB
-                </label>
-                <label>
-                  <input
-                    type="radio"
-                    name="searchEngine"
-                    value="ascii2d"
-                  />ascii2d
-                </label>
-                <br />
-                <input
-                  type="button"
-                  id="searchButton"
-                  value="搜一下"
-                  onClick="searchImage()"
-                />
-              </form>
-            </div>
+                <button type="submit" class="search-button">搜索</button>
+              </div>
+            </form>
+          </div>
+
+          <button
+            type="button"
+            class="image-search-button"
+            data-bs-toggle="modal"
+            data-bs-target="#searchModal"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <path d="m21 15-5-5L5 21"></path>
+            </svg>
+            以图搜图
+          </button>
+        </section>
+      </main>
+
+      <footer>
+        Copyright © <span id="year"></span>
+        <a href="https://huangetech.github.io/" title="访问欢哥科技">欢哥科技</a>
+        All rights reserved.
+      </footer>
+    </div>
+
+    <div
+      class="modal fade"
+      id="searchModal"
+      tabindex="-1"
+      aria-labelledby="searchModalLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="searchModalLabel">以图搜图</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
+          </div>
+          <div class="modal-body">
+            <form id="searchForm">
+              <input
+                type="url"
+                class="url-field"
+                name="imageUrl"
+                placeholder="粘贴图片网址（https://...）"
+                aria-label="图片网址"
+              />
+              <div class="engine-grid">
+                <label class="engine-option"><input type="radio" name="searchEngine" value="Google Lens" checked /><span>Google Lens</span></label>
+                <label class="engine-option"><input type="radio" name="searchEngine" value="TinEye" /><span>TinEye</span></label>
+                <label class="engine-option"><input type="radio" name="searchEngine" value="Yandex" /><span>Yandex</span></label>
+                <label class="engine-option"><input type="radio" name="searchEngine" value="Bing" /><span>Bing</span></label>
+                <label class="engine-option"><input type="radio" name="searchEngine" value="Sogou" /><span>搜狗</span></label>
+                <label class="engine-option"><input type="radio" name="searchEngine" value="Baidu" /><span>百度</span></label>
+                <label class="engine-option"><input type="radio" name="searchEngine" value="Trace" /><span>Trace.moe</span></label>
+                <label class="engine-option"><input type="radio" name="searchEngine" value="SauceNAO" /><span>SauceNAO</span></label>
+                <label class="engine-option"><input type="radio" name="searchEngine" value="IQDB" /><span>IQDB</span></label>
+                <label class="engine-option"><input type="radio" name="searchEngine" value="3DIQDB" /><span>3D IQDB</span></label>
+                <label class="engine-option"><input type="radio" name="searchEngine" value="ascii2d" /><span>ascii2d</span></label>
+              </div>
+              <button type="submit" class="modal-search-button">开始搜索</button>
+            </form>
           </div>
         </div>
       </div>
-    </main>
+    </div>
 
-    <footer>
-      <script type="text/javascript">
-        copyright = new Date(); //取得当前的日期
-        update = copyright.getFullYear(); //取得当前的年份
-        document.write(
-          "Copyright © " +
-            update +
-            ' <a href="https://huangetech.github.io/" title="按下“Ctrl+D”试试？"><b>欢哥科技</b></a> All rights reserved. '
-        );
-      </script>
-    </footer>
-    <!-- 以图搜图 -->
     <script>
-      function searchImage() {
-        const imageUrl = document.querySelector('input[name="imageUrl"]').value;
-        const selectedEngine = document.querySelector(
-          'input[name="searchEngine"]:checked'
-        ).value;
+      document.getElementById("year").textContent = new Date().getFullYear();
+
+      function searchImage(imageUrl, selectedEngine) {
         const searchUrls = {
-          "Google Lens": "https://lens.google.com/uploadbyurl?url=" + imageUrl,
-          TinEye: "https://www.tineye.com/search/?url=" + imageUrl,
-          Yandex:
-            "https://yandex.com/images/search?url=" +
-            imageUrl +
-            "&rpt=imageview",
-          Bing:
-            "https://www.bing.com/images/search?q=imgurl:" +
-            imageUrl +
-            "&view=detailv2&iss=sbi",
-          Sogou:
-            "https://pic.sogou.com/ris?query=https%3A%2F%2Fimg03.sogoucdn.com%2Fv2%2Fthumb%2Fretype_exclude_gif%2Fext%2Fauto%3Fappid%3D122%26url=" +
-            imageUrl +
-            "&flag=1&drag=0",
-          Baidu:
-            "https://graph.baidu.com/details?isfromtusoupc=1&tn=pc&carousel=0&promotion_name=pc_image_shituindex&extUiData%5bisLogoShow%5d=1&image=" +
-            imageUrl,
-          Trace: "https://trace.moe/?url=" + imageUrl,
-          SauceNAO: "https://saucenao.com/search.php?db=999&url=" + imageUrl,
-          IQDB: "https://iqdb.org/?url=" + imageUrl,
-          "3DIQDB": "https://3d.iqdb.org/?url=" + imageUrl,
-          ascii2d: "https://ascii2d.net/search/url/" + imageUrl,
+          "Google Lens": "https://lens.google.com/uploadbyurl?url=",
+          TinEye: "https://www.tineye.com/search/?url=",
+          Yandex: "https://yandex.com/images/search?url=",
+          Bing: "https://www.bing.com/images/search?q=imgurl:",
+          Sogou: "https://pic.sogou.com/ris?query=",
+          Baidu: "https://graph.baidu.com/details?isfromtusoupc=1&tn=pc&carousel=0&image=",
+          Trace: "https://trace.moe/?url=",
+          SauceNAO: "https://saucenao.com/search.php?db=999&url=",
+          IQDB: "https://iqdb.org/?url=",
+          "3DIQDB": "https://3d.iqdb.org/?url=",
+          ascii2d: "https://ascii2d.net/search/url/"
         };
-        window.open(searchUrls[selectedEngine]);
+
+        let suffix = encodeURIComponent(imageUrl);
+        if (selectedEngine === "Yandex") {
+          suffix += "&rpt=imageview";
+        }
+        window.open(searchUrls[selectedEngine] + suffix, "_blank", "noopener");
       }
-    </script>
 
-    <!-- 搜索框逻辑 -->
-    <script>
-      document
-        .getElementById("search-form")
-        .addEventListener("submit", function (event) {
-          event.preventDefault();
+      document.getElementById("searchForm").onsubmit = function (event) {
+        event.preventDefault();
+        const imageUrl = this.elements.imageUrl.value.trim();
+        if (!imageUrl) {
+          this.elements.imageUrl.focus();
+          return;
+        }
+        const selectedEngine = this.querySelector('input[name="searchEngine"]:checked').value;
+        searchImage(imageUrl, selectedEngine);
+      };
 
-          const query = document.getElementById("query").value;
-          const engine = document.getElementById("search-engine").value;
-          let url;
+      document.getElementById("search-form").addEventListener("submit", function (event) {
+        event.preventDefault();
 
-          switch (engine) {
-            case "baidu":
-              url = `https://image.baidu.com/search/index?tn=baiduimage&word=${encodeURIComponent(
-                query
-              )}`;
-              break;
-            case "google":
-              url = `https://www.google.com/search?hl=zh-CN&tbm=isch&q=${encodeURIComponent(
-                query
-              )}`;
-              break;
-            case "bing":
-              url = `https://www.bing.com/images/search?q=${encodeURIComponent(
-                query
-              )}`;
-              break;
-            case "yandex":
-              url = `https://yandex.com/images/search?text=${encodeURIComponent(
-                query
-              )}`;
-              break;
-              case "360":
-              url = `https://image.so.com/i?q=${encodeURIComponent(
-                query
-              )}`;
-              break;
-              case "Unsplash":
-              url = `https://unsplash.com/s/photos/${encodeURIComponent(
-                query
-              )}`;
-              break;
-              case "Gif":
-              url = `https://www.weshineapp.com/search?q=${encodeURIComponent(
-                query
-              )}`;
-              break;
-            default:
-              url = "";
-          }
+        const query = document.getElementById("query").value.trim();
+        if (!query) {
+          document.getElementById("query").focus();
+          return;
+        }
 
-          if (url) {
-            window.location.href = url;
-          }
-        });
+        const engine = document.getElementById("search-engine").value;
+        const encodedQuery = encodeURIComponent(query);
+        const urls = {
+          baidu: `https://image.baidu.com/search/index?tn=baiduimage&word=${encodedQuery}`,
+          google: `https://www.google.com/search?hl=zh-CN&tbm=isch&q=${encodedQuery}`,
+          bing: `https://www.bing.com/images/search?q=${encodedQuery}`,
+          yandex: `https://yandex.com/images/search?text=${encodedQuery}`,
+          "360": `https://image.so.com/i?q=${encodedQuery}`,
+          Unsplash: `https://unsplash.com/s/photos/${encodedQuery}`,
+          Gif: `https://www.weshineapp.com/search?q=${encodedQuery}`
+        };
+
+        window.location.href = urls[engine];
+      });
     </script>
   </body>
 </html>
